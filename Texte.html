@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Texte - Social</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#8b5cf6', // Primary Purple
+                        brandDark: '#7c3aed',
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.3s ease-out forwards',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { transform: 'translateY(15px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            padding-top: 70px;
+            padding-bottom: 90px; /* Space for bottom nav */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Glassmorphism Headers/Nav */
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Scrollbar Hiding */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Game Launcher Card Background */
+        .game-bg {
+            background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .game-bg::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/cubes.png');
+            opacity: 0.2;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- HEADER -->
+    <header class="glass fixed top-0 w-full z-50 px-4 py-3 flex justify-between items-center transition-all">
+        <div class="flex items-center gap-2">
+            <div class="w-9 h-9 bg-brand rounded-xl flex items-center justify-center shadow-lg shadow-purple-200 text-white font-bold text-lg">T</div>
+            <h1 class="text-xl font-bold tracking-tight text-brand">Texte</h1>
+        </div>
+        
+        <!-- User Profile & Logout -->
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-white border border-gray-100 px-2 py-1 rounded-full shadow-sm">
+                <img id="userAvatar" src="" class="w-6 h-6 rounded-full object-cover">
+                <span id="userName" class="text-xs font-semibold text-gray-600 max-w-[60px] truncate">User</span>
+            </div>
+            <button onclick="logout()" class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100 transition">
+                <i class="fas fa-sign-out-alt text-sm"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTENT -->
+    <main class="max-w-lg mx-auto w-full px-4">
+
+        <!-- 1. FEED SECTION -->
+        <section id="feedSection" class="animate-slide-up">
+            <!-- Composer -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6">
+                <textarea id="postInput" class="w-full bg-gray-50 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand focus:bg-white transition resize-none" rows="3" placeholder="What's happening?"></textarea>
+                <div class="flex justify-between items-center mt-3">
+                    <span class="text-xs text-gray-400 pl-1"><i class="fas fa-globe-americas mr-1"></i> Public</span>
+                    <button onclick="createPost()" class="bg-brand text-white px-6 py-2 rounded-full text-sm font-semibold shadow-md shadow-purple-200 hover:bg-brandDark active:scale-95 transition">
+                        Post
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feed Stream -->
+            <div id="feedContainer" class="space-y-4 pb-4">
+                <!-- Posts will be injected here via JS -->
+            </div>
+        </section>
+
+        <!-- 2. VIDEO SECTION (YouTube API) -->
+        <section id="videoSection" class="hidden animate-slide-up">
+            <h2 class="text-lg font-bold mb-4 text-gray-800 flex items-center gap-2">
+                <i class="fab fa-youtube text-red-500"></i> Trending Shorts
+            </h2>
+            <div id="videoList" class="grid grid-cols-1 gap-4">
+                <!-- Loader -->
+                <div class="text-center py-12 text-gray-400">
+                    <i class="fas fa-circle-notch fa-spin text-2xl mb-2"></i>
+                    <p class="text-xs">Fetching latest trends...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. GAME SECTION (Launcher) -->
+        <section id="gameSection" class="hidden animate-slide-up h-full">
+            <h2 class="text-lg font-bold mb-4 text-gray-800">Arcade</h2>
+            
+            <!-- Game Launcher Card -->
+            <div class="game-bg w-full h-80 rounded-3xl shadow-xl flex flex-col items-center justify-center text-center p-6 text-white">
+                <i class="fas fa-gamepad text-6xl mb-4 drop-shadow-md animate-bounce"></i>
+                <h3 class="text-2xl font-bold mb-2 drop-shadow-md">Poki Games</h3>
+                <p class="text-white/80 text-sm mb-8 max-w-[200px]">Play thousands of free online games instantly. No downloads required.</p>
+                
+                <a href="https://poki.com" target="_blank" class="bg-white text-brand px-8 py-3 rounded-full font-bold shadow-lg hover:bg-gray-50 active:scale-95 transition flex items-center gap-2">
+                    <i class="fas fa-play"></i> Play Now
+                </a>
+                <p class="text-[10px] text-white/50 mt-4">Opens in a new tab</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="glass-nav fixed bottom-0 w-full z-50 pb-safe">
+        <div class="flex justify-around items-center h-16 max-w-lg mx-auto">
+            <button onclick="switchTab('feed')" id="nav-feed" class="flex flex-col items-center justify-center w-full h-full text-brand transition-colors">
+                <i class="fas fa-home text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Feed</span>
+            </button>
+            <button onclick="switchTab('video')" id="nav-video" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-brand transition-colors">
+                <i class="fas fa-play-circle text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Watch</span>
+            </button>
+            <button onclick="switchTab('game')" id="nav-game" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-brand transition-colors">
+                <i class="fas fa-gamepad text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Play</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. AUTHENTICATION & SECURITY ---
+        
+        // Retrieve user data (support both session and local storage for flexibility)
+        const storedUser = sessionStorage.getItem('texte_user') || localStorage.getItem('texte_user');
+        
+        if (!storedUser) {
+            // Redirect to login if not authenticated
+            window.location.href = 'index.html';
+        }
+
+        const user = JSON.parse(storedUser);
+
+        // Update UI with User Data
+        document.getElementById('userName').textContent = user.name.split(" ")[0]; // First Name
+        document.getElementById('userAvatar').src = user.picture;
+
+        // Logout Function
+        function logout() {
+            sessionStorage.removeItem('texte_user');
+            localStorage.removeItem('texte_user'); // Clear backup if exists
+            window.location.href = 'index.html';
+        }
+
+        // --- 2. NAVIGATION (Slide-up Animations) ---
+        
+        function switchTab(tabName) {
+            // Hide all sections
+            ['feed', 'video', 'game'].forEach(section => {
+                document.getElementById(section + 'Section').classList.add('hidden');
+                document.getElementById('nav-' + section).classList.remove('text-brand');
+                document.getElementById('nav-' + section).classList.add('text-gray-400');
+            });
+
+            // Show selected section
+            const target = document.getElementById(tabName + 'Section');
+            target.classList.remove('hidden');
+            
+            // Reset Animation
+            target.classList.remove('animate-slide-up');
+            void target.offsetWidth; // Trigger Reflow
+            target.classList.add('animate-slide-up');
+
+            // Update Nav Icons
+            const activeNav = document.getElementById('nav-' + tabName);
+            activeNav.classList.remove('text-gray-400');
+            activeNav.classList.add('text-brand');
+
+            // Trigger specific loads
+            if(tabName === 'video') loadVideos();
+        }
+
+        // --- 3. FEED SYSTEM (LocalStorage Persistence) ---
+
+        function getStoredPosts() {
+            const posts = localStorage.getItem('texte_posts_data');
+            return posts ? JSON.parse(posts) : [];
+        }
+
+        function timeAgo(dateString) {
+            const date = new Date(dateString);
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + "y";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + "mo";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + "d";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + "h";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + "m";
+            return "Just now";
+        }
+
+        function renderFeed() {
+            const posts = getStoredPosts();
+            const container = document.getElementById('feedContainer');
+            container.innerHTML = '';
+
+            if (posts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 opacity-50">
+                        <i class="fas fa-feather-alt text-4xl mb-3 text-gray-300"></i>
+                        <p class="text-sm">No posts yet. Be the first!</p>
+                    </div>`;
+                return;
+            }
+
+            posts.forEach(post => {
+                const html = `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 animate-fade-in">
+                        <div class="flex items-center gap-3 mb-2">
+                            <img src="${post.userImg}" class="w-9 h-9 rounded-full border border-gray-100 object-cover">
+                            <div>
+                                <h4 class="font-bold text-sm text-gray-800">${post.userName}</h4>
+                                <span class="text-xs text-gray-400">${timeAgo(post.timestamp)} ago</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 text-sm leading-relaxed whitespace-pre-line">${post.content}</p>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        function createPost() {
+            const input = document.getElementById('postInput');
+            const content = input.value.trim();
+
+            if (!content) return;
+
+            const newPost = {
+                id: Date.now(),
+                content: content,
+                userName: user.name,
+                userImg: user.picture,
+                timestamp: new Date().toISOString()
+            };
+
+            const posts = getStoredPosts();
+            posts.unshift(newPost); // Add to top
+            localStorage.setItem('texte_posts_data', JSON.stringify(posts));
+
+            input.value = ''; // Clear input
+            renderFeed(); // Re-render
+        }
+
+        // Initialize Feed
+        renderFeed();
+
+        // --- 4. YOUTUBE API ---
+        let videosLoaded = false;
+        
+        async function loadVideos() {
+            if (videosLoaded) return;
+
+            const API_KEY = 'AIzaSyCpoFeO6LdFYeU8ZoIX3HOZ7g8urpai9v4';
+            const container = document.getElementById('videoList');
+
+            try {
+                // Fetch Most Popular Videos (Region US)
+                const response = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&chart=mostPopular&maxResults=5&regionCode=US&key=${API_KEY}`);
+                const data = await response.json();
+
+                if (data.error) throw new Error(data.error.message);
+
+                container.innerHTML = ''; // Clear loader
+
+                data.items.forEach(video => {
+                    const html = `
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                            <div class="relative w-full h-48">
+                                <img src="${video.snippet.thumbnails.high.url}" class="w-full h-full object-cover">
+                                <a href="https://www.youtube.com/watch?v=${video.id}" target="_blank" class="absolute inset-0 bg-black/20 flex items-center justify-center hover:bg-black/10 transition">
+                                    <div class="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center shadow-lg">
+                                        <i class="fas fa-play text-brand ml-1 text-lg"></i>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-sm text-gray-800 line-clamp-2">${video.snippet.title}</h3>
+                                <p class="text-xs text-brand font-medium mt-1">${video.snippet.channelTitle}</p>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += html;
+                });
+
+                videosLoaded = true;
+
+            } catch (error) {
+                console.error("YouTube Error:", error);
+                container.innerHTML = `
+                    <div class="bg-red-50 p-4 rounded-xl text-center text-red-500 text-sm">
+                        <i class="fas fa-exclamation-circle mb-1"></i><br>
+                        Could not load videos. API Limit may be reached.
+                    </div>
+                `;
+            }
+        }
+
+    </script>
+</body>
+</html>
